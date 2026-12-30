@@ -160,8 +160,3 @@ pytest tests/test_api.py -v
 - Submitted project requests are sent to the Google Gemini API; avoid pasting passwords, financial card details, or confidential personal data.
 - Does not generate legal contracts, cost estimates, or automated project schedules.
 - Requires a valid `GEMINI_API_KEY` and active internet access for AI analysis.
-
-## 12. Deployment Notes
-
-- **Single-service (Docker / Render / Railway)**: Build with `Dockerfile` and set `GEMINI_API_KEY` and `GEMINI_MODEL` in your platform environment variables.
-- **Split hosting (Vercel + Render)**: Deploy `backend/` on Render and `frontend/` on Vercel with `VITE_API_BASE_URL` pointing to your backend URL and `CORS_ORIGINS` updated accordingly.
