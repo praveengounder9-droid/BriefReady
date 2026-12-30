@@ -4,7 +4,9 @@
 !.env.example
 backend/.env
 frontend/.env
+.streamlit/
 secrets.toml*
+*.log
 
 # Python
 __pycache__/

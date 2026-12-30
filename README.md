@@ -1,104 +1,167 @@
-# BriefReady — AI-Powered Project Requirement Analysis & Brief Generation
+# BriefReady
+
+**AI-Powered Project Requirement Clarification & Brief Generation**
 
 BriefReady transforms informal, incomplete, or ambiguous project requests (from chats, emails, or meeting notes) into structured, evidence-backed project briefs without inventing missing details.
 
-## Core Capabilities
-
-- **Atomic Claim Extraction**: Splits pasted requests into standalone requirements, each linked to an exact supporting quotation from the original input.
-- **FIO Method Classification**: Separates explicit **Facts** from unconfirmed **Inferences** and subjective **Opinions** (`modern`, `simple`, `quickly`, `ASAP`).
-- **Evidence-Verified Statuses**: Labels requirements as `CONFIRMED`, `UNCLEAR`, or `MISSING` with deterministic backend verification so ungrounded inferences are never presented as confirmed facts.
-- **Knowns vs. Unknowns Matrix**: Audits 13 project dimensions (objective, deliverables, pages/screens, features, target users, design, content/assets, tech/platform, integrations, deadlines, responsibilities, budget, acceptance criteria).
-- **Assumption Mapping**: Scores underlying assumptions by Impact and Uncertainty (`High` / `Medium` / `Low`) to prioritise client clarification.
-- **Prioritised Client Questionnaire**: Generates project-specific questions with editable answer fields.
-- **Clarification-Driven Brief Regeneration**: Re-analyses client answers and promotes items to `CONFIRMED` only when an answer genuinely resolves the uncertainty; leaves unresolved items as `"To be confirmed"`.
-- **Editable Deliverables Checklist & 10-Section Project Brief**: Full inline editing, adding/removing deliverables, and one-click Copy / Copy All with graceful clipboard permission handling.
-
 ---
 
-## Architecture & Tech Stack
+## 1. Project Overview
 
-- **Frontend**: React 18, Vite, JavaScript, Tailwind CSS (`frontend/`)
-- **Backend**: Python, FastAPI, Pydantic v2 (`backend/`)
+Freelancers, independent developers, and small teams frequently receive short or vague requests that leave out deliverables, features, pages, content ownership, deadlines, and acceptance criteria. BriefReady analyses one pasted project request at a time, separates confirmed facts from subjective wording and missing decisions, generates prioritised client clarification questions, and produces an editable deliverables checklist and 10-section project brief.
+
+## 2. Problem Statement
+
+Informal project requests (such as *"Build a modern website quickly"*) leave key decisions unanswered. Guessing missing requirements creates misaligned expectations, repeated back-and-forth, scope creep, rework, and unclear completion criteria between clients and builders.
+
+## 3. Proposed Solution
+
+BriefReady combines LLM reasoning (Google Gemini) with deterministic backend verification:
+- Decomposes requests into standalone **atomic claims** linked to verbatim quotations.
+- Applies the **FIO Method** (**Facts**, **Inferences**, **Opinions**) so interpretations and subjective adjectives are never treated as confirmed scope.
+- Audits 13 dimensions via a **Knowns vs. Unknowns Matrix** and prioritises risks using **Assumption Mapping**.
+- Generates a prioritised **Client Questionnaire** and **Deliverables Checklist**, then regenerates the **Project Brief** once client answers genuinely resolve uncertainties—leaving unanswered details explicitly marked `"To be confirmed"`.
+
+## 4. Main Features
+
+- **Original Request Reference & Atomic Claim Extraction** with verbatim quote verification.
+- **Confirmed / Unclear / Missing Classification** with clear visual indicators.
+- **13-Dimension Knowns vs. Unknowns Matrix** and **Assumption Mapping** (Impact × Uncertainty).
+- **Prioritised Client Questionnaire** with editable questions and answer fields.
+- **Editable Deliverables Checklist** split into *Confirmed Deliverables* and *Pending Deliverables / To Be Confirmed* (check, edit, add, remove).
+- **10-Section Editable Project Brief** with inline **Edit / Save Changes**, **Copy**, and **Copy All** actions.
+- **Clarification-Driven Re-evaluation** that rejects unrelated/non-committal answers instead of falsely confirming requirements.
+
+## 5. Technologies Used
+
+- **Frontend**: React 18, Vite, JavaScript, Tailwind CSS, Lucide Icons (`frontend/`)
+- **Backend**: Python 3.11+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings, python-dotenv (`backend/`)
 - **AI Engine**: Google Gemini API via the official `google-genai` Python SDK (`gemini-3.5-flash-lite` configured via `GEMINI_MODEL`)
+- **Testing**: `pytest`, `httpx`
 
-### Gemini API Integration & Security
+## 6. Project Folder Structure
 
-- All Gemini calls execute exclusively on the FastAPI backend (`backend/app/gemini_service.py`).
-- `GEMINI_API_KEY` and `GEMINI_MODEL` are loaded from environment variables (never hardcoded or exposed to frontend JavaScript).
-- Structured JSON responses are validated against Pydantic schemas (`backend/app/schemas.py`) and verified against the original input (`backend/app/validator.py`).
-- Missing API keys, rate limits, network issues, and invalid AI responses return structured error responses instead of fake placeholder data.
-
----
-
-## Local Setup & Running
-
-### 1. Configure Environment Variables
-
-Copy `.env.example` to `backend/.env` (or export environment variables):
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
-CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-MAX_INPUT_LENGTH=15000
+```text
+.
+├── .env.example              # Environment variable template (placeholders only)
+├── .gitignore                # Excludes .env, secrets, caches, node_modules, build artifacts
+├── Dockerfile                # Optional single-container build (React + FastAPI)
+├── README.md                 # Project documentation and setup guide
+├── backend/
+│   ├── requirements.txt      # Python backend dependencies
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── config.py         # Environment settings loader
+│   │   ├── gemini_service.py # Google GenAI SDK integration & error handling
+│   │   ├── main.py           # FastAPI endpoints & CORS configuration
+│   │   ├── prompts.py        # System & user prompts for analysis and brief updates
+│   │   ├── schemas.py        # Pydantic request/response schemas
+│   │   └── validator.py      # Verbatim quote & evidence verification rules
+│   └── tests/
+│       └── test_api.py       # Backend unit and endpoint validation tests
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── postcss.config.js
+    ├── tailwind.config.js
+    ├── vite.config.js        # Dev proxy (/api -> http://127.0.0.1:8000)
+    └── src/
+        ├── App.jsx
+        ├── index.css
+        ├── main.jsx
+        ├── api/client.js
+        ├── utils/clipboard.js
+        └── components/
+            ├── CopyButton.jsx
+            ├── DeliverablesSection.jsx
+            ├── InfoModal.jsx
+            ├── MatrixAndAssumptions.jsx
+            ├── Navbar.jsx
+            ├── OverviewAndOriginal.jsx
+            ├── ProjectBriefSection.jsx
+            ├── QuestionnaireSection.jsx
+            ├── RequestInput.jsx
+            └── RequirementSections.jsx
 ```
 
-> Never commit `.env` files or API keys to GitHub. `.env` is excluded via `.gitignore`.
+## 7. Installation Instructions
 
-### 2. Run the Backend (FastAPI)
+### Prerequisites
+- Python 3.11+
+- Node.js 20+ and npm
+- A Google Gemini API key
+
+### Install Dependencies
 
 ```bash
+# Backend dependencies
 cd backend
 pip install -r requirements.txt
+
+# Frontend dependencies
+cd ../frontend
+npm install
+```
+
+## 8. How to Configure the Gemini API Key Securely
+
+1. Copy `.env.example` to `backend/.env` (never commit `.env` to GitHub):
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+   MAX_INPUT_LENGTH=15000
+   ```
+2. Replace `your_gemini_api_key_here` with your own Gemini API key.
+3. All Gemini API calls run exclusively through the FastAPI backend; the key is never exposed to frontend JavaScript.
+
+## 9. How to Run the Application
+
+Open two terminals from the project root:
+
+**Terminal 1 — Start FastAPI Backend:**
+```bash
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
+Verify backend health at `http://localhost:8000/api/health`.
 
-Verify health: `GET http://localhost:8000/api/health`
-
-### 3. Run the Frontend (React + Vite)
-
+**Terminal 2 — Start React + Vite Frontend:**
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
+Open `http://localhost:5173` in your browser.
 
-Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+## 10. Example Workflow for Testing
 
----
+1. Open `http://localhost:5173` and paste a vague request such as:
+   > `Build a modern website quickly.`
+2. Click **Analyse Project Request**.
+3. Inspect the results:
+   - **Confirmed Decisions**: `"A website must be built"` (quoted from the request).
+   - **Unclear Information**: `"modern"` and `"quickly"` flagged as `OPINION`.
+   - **Missing Decisions**: Pages, features, target users, content ownership, deadline, acceptance criteria.
+   - **Knowns vs. Unknowns Matrix**, **Assumption Mapping**, **Deliverables Checklist**, and initial **Project Brief** (with unresolved items marked `"To be confirmed"`).
+4. In the **Prioritised Client Questionnaire**, enter an answer such as `"The launch deadline is 15 April 2027."` and click **Generate Updated Brief**.
+5. Verify that the answered item promotes to **Confirmed** and updates Section 8 (*Timeline and Milestones*) of the brief, while unanswered sections remain `"To be confirmed"`.
+6. Use **Edit**, **Save Changes**, **Copy**, and **Copy All** to refine and export results.
 
-## API Endpoints
-
-- `GET /api/health` — Returns backend health, model name, and whether `GEMINI_API_KEY` is configured (never returns secret values).
-- `POST /api/analyse` — Accepts `{ "project_request": "..." }` and returns atomic claims, FIO classifications, Confirmed/Unclear/Missing lists, Knowns vs. Unknowns matrix, Assumption Mapping, Client Questionnaire, Deliverables Checklist, and initial Project Brief.
-- `POST /api/generate-brief` — Accepts `{ "original_request", "previous_analysis", "client_answers" }`, evaluates whether answers resolve uncertainties, and returns the updated analysis and regenerated 10-section Project Brief.
-
----
-
-## Running Tests
-
+You can also run automated backend tests:
 ```bash
 cd backend
 pytest tests/test_api.py -v
 ```
 
----
+## 11. Important Limitations
 
-## Deployment Guide
+- Accepts pasted text only (no direct email, WhatsApp, or project-management integrations).
+- AI classifications depend on the clarity of the input and require human review before client sign-off.
+- Submitted project requests are sent to the Google Gemini API; avoid pasting passwords, financial card details, or confidential personal data.
+- Does not generate legal contracts, cost estimates, or automated project schedules.
+- Requires a valid `GEMINI_API_KEY` and active internet access for AI analysis.
 
-### Option A: Single-Service Deployment (Docker / Render / Railway)
+## 12. Deployment Notes
 
-The included `Dockerfile` builds the React frontend (`frontend/dist`) and serves both the static SPA and `/api/*` endpoints from FastAPI on port `8000` (or `$PORT`).
-
-1. Push the repository to GitHub (confirm `.env` is NOT tracked).
-2. Create a Web Service on **Render** or **Railway** using the `Dockerfile`.
-3. Set environment variables on the host:
-   - `GEMINI_API_KEY` = your Gemini API key
-   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
-   - `CORS_ORIGINS` = your deployed frontend URL (if served separately)
-4. Open the public URL directly—no local setup required for judges.
-
-### Option B: Split Frontend (Vercel) + Backend (Render)
-
-1. Deploy `backend/` to Render (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`) with `GEMINI_API_KEY`, `GEMINI_MODEL`, and `CORS_ORIGINS=https://your-vercel-app.vercel.app`.
-2. Deploy `frontend/` to Vercel (`npm run build`, output directory `dist`) with `VITE_API_BASE_URL=https://your-render-backend.onrender.com`.
+- **Single-service (Docker / Render / Railway)**: Build with `Dockerfile` and set `GEMINI_API_KEY` and `GEMINI_MODEL` in your platform environment variables.
+- **Split hosting (Vercel + Render)**: Deploy `backend/` on Render and `frontend/` on Vercel with `VITE_API_BASE_URL` pointing to your backend URL and `CORS_ORIGINS` updated accordingly.
