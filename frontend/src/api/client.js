@@ -4,18 +4,38 @@ function buildUrl(path) {
   return API_BASE_URL ? `${API_BASE_URL}${path}` : path;
 }
 
+function isHtmlPayload(text) {
+  const trimmed = (text || "").trim().toLowerCase();
+  return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
+}
+
 async function parseErrorResponse(response) {
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  let rawText = "";
   try {
-    const data = await response.json();
-    if (data && typeof data.detail === "string" && data.detail.trim()) {
-      return data.detail;
-    }
-    if (data && Array.isArray(data.detail)) {
-      return data.detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
-    }
+    rawText = await response.text();
   } catch {
-    // Fallback to status text below
+    return `Request failed (${response.status} ${response.statusText || "Error"}).`;
   }
+
+  if (contentType.includes("application/json") || rawText.trim().startsWith("{")) {
+    try {
+      const data = JSON.parse(rawText);
+      if (data && typeof data.detail === "string" && data.detail.trim()) {
+        return data.detail;
+      }
+      if (data && Array.isArray(data.detail)) {
+        return data.detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
+      }
+    } catch {
+      // Fall through to text/HTML checks
+    }
+  }
+
+  if (contentType.includes("text/html") || isHtmlPayload(rawText)) {
+    return "Received an unexpected HTML error page instead of an API JSON response. Verify that the backend server is running and VITE_API_BASE_URL is configured correctly.";
+  }
+
   return `Request failed (${response.status} ${response.statusText || "Error"}).`;
 }
 
@@ -40,8 +60,22 @@ async function requestJson(path, options = {}) {
     throw new Error(message);
   }
 
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  let rawText = "";
   try {
-    return await response.json();
+    rawText = await response.text();
+  } catch {
+    throw new Error("Failed to read response from the backend server.");
+  }
+
+  if (contentType.includes("text/html") || isHtmlPayload(rawText)) {
+    throw new Error(
+      "Backend configuration error: Received HTML instead of JSON from the API endpoint. Ensure the FastAPI backend is serving /api/* or VITE_API_BASE_URL points to the backend service."
+    );
+  }
+
+  try {
+    return JSON.parse(rawText);
   } catch {
     throw new Error("Received an invalid JSON response from the backend server.");
   }

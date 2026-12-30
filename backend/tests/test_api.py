@@ -250,3 +250,13 @@ def test_analyse_endpoint_mocked_service_success():
     assert data["original_request"] == original
     assert data["overview"]["confirmed_count"] == 1
     assert len(data["knowns_unknowns_matrix"]) == 13
+
+
+def test_cors_origin_list_strips_whitespace_and_trailing_slashes():
+    s = Settings(
+        cors_origins=" https://briefready.onrender.com/ , http://localhost:5173/ , "
+    )
+    assert s.cors_origin_list == [
+        "https://briefready.onrender.com",
+        "http://localhost:5173",
+    ]

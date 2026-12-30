@@ -1,0 +1,33 @@
+# Environment files and secrets
+.env
+*.env
+**/.env
+**/.env.*
+!.env.example
+secrets.toml*
+.streamlit/
+
+# Git and IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Python caches and virtualenvs
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+.venv
+venv
+env
+
+# Node / Vite local build artifacts
+frontend/node_modules
+frontend/dist
+frontend/.vite
+npm-debug.log*
+
+# Hackathon reference documents not needed inside runtime image
+*.pdf
+*.docx
+*.png
